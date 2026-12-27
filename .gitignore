@@ -1,3 +1,7 @@
-venv
+__pycache__/
+*.py[oc]
+.pytest_cache/
+.venv/
+.cache/
 .env
-.idea
+.DS_Store

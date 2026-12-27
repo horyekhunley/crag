@@ -1,0 +1,29 @@
+[project]
+name = "crag"
+version = "0.1.0"
+description = "Corrective RAG (CRAG) with LangGraph self-grading retrieval and web-search fallback."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "langchain-core>=0.3.61",
+    "langgraph>=0.4.7",
+    "pydantic>=2.0",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+full = [
+    "langchain-community",
+    "langchain-mistralai",
+    "langchain-nomic",
+    "chromadb",
+    "tavily-python",
+    "bs4",
+]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = [".", "src"]
+testpaths = ["tests"]
