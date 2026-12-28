@@ -78,12 +78,7 @@ def demo_web_search(query: str) -> list[Document]:
     for key, doc in DEMO_WEB_RESULTS.items():
         if key in q_lower or "musk" in q_lower:
             return [doc]
-    return [
-        Document(
-            page_content=f"Web search summary for: {query}.",
-            metadata={"source": "web_search:tavily_demo"},
-        )
-    ]
+    return []
 
 
 class DemoChatModel(BaseChatModel):

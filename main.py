@@ -20,15 +20,19 @@ def main() -> None:
         default="What are the types of agent memory?",
         help="Question to ask the Corrective RAG pipeline",
     )
-    parser.add_argument(
-        "--demo",
-        action="store_true",
-        default=True,
-        help="Run with the offline deterministic demo knowledge base and web-search fallback",
-    )
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--demo", action="store_true", help="Run the offline deterministic demo (default)")
+    mode.add_argument("--live", action="store_true", help="Use configured OpenAI, Chroma and Tavily providers")
     args = parser.parse_args()
 
-    graph = build_demo_crag()
+    if args.live:
+        from crag.live import build_live_crag
+        try:
+            graph = build_live_crag()
+        except (ImportError, ValueError) as exc:
+            parser.error(f"Live configuration error: {exc}")
+    else:
+        graph = build_demo_crag()
     state = graph.invoke({"question": args.question})
     response = CRAGResponse(
         question=args.question,

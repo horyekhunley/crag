@@ -14,18 +14,21 @@ from crag.demo import build_demo_crag
 ROUTING_CASES = [
     {
         "question": "What are the types of agent memory?",
-        "expect_web_search": True,  # second retrieved doc is off-topic, so CRAG supplements with web search
+        "expected_terms": ["sensory", "short-term", "long-term"],
+        "expect_web_search": False,
         "expect_relevant_min": 1,
     },
     {
         "question": "What is chain-of-thought prompting?",
-        "expect_web_search": True,
+        "expected_terms": ["intermediate"],
+        "expect_web_search": False,
         "expect_relevant_min": 1,
     },
     {
         "question": "What is the relationship between Sam Altman and Elon Musk?",
+        "expected_terms": ["OpenAI"],
         "expect_web_search": True,
-        "expect_relevant_min": 0,
+        "expect_relevant_min": 1,
     },
 ]
 
@@ -43,13 +46,16 @@ def evaluate_crag() -> dict[str, float]:
             and result["relevant_count"] >= case["expect_relevant_min"]
         ):
             routing_hits += 1
-        if result["generation"].strip() and len(result["sources"]) > 0:
+        expected_terms = case.get("expected_terms", [])
+        if expected_terms and result["sources"] and all(
+            term.casefold() in result["generation"].casefold() for term in expected_terms
+        ):
             grounded_hits += 1
 
     total = len(ROUTING_CASES)
     return {
         "routing_accuracy": routing_hits / total,
-        "grounded_response_rate": grounded_hits / total,
+        "grounded_response_rate": grounded_hits / total,  # Expected-term coverage, a lightweight proxy.
         "cases": float(total),
     }
 

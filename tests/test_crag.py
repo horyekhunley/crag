@@ -36,7 +36,7 @@ def test_crag_triggers_query_rewrite_and_web_search_when_irrelevant():
     result = graph.invoke({"question": "What is the relationship between Sam Altman and Elon Musk?"})
     assert result["used_web_search"] is True
     assert result["rewritten_query"] is not None
-    assert result["relevant_count"] == 0
+    assert result["relevant_count"] == 1
     assert "web_search:tavily_demo" in result["sources"]
     assert "OpenAI" in result["generation"]
 
@@ -45,3 +45,10 @@ def test_eval_crag_metrics():
     metrics = eval_crag.evaluate_crag()
     assert metrics["routing_accuracy"] == 1.0
     assert metrics["grounded_response_rate"] == 1.0
+
+
+def test_unknown_question_abstains_without_fake_web_sources():
+    result = build_demo_crag().invoke({"question": "What is the capital of Australia?"})
+    assert result["used_web_search"]
+    assert result["sources"] == []
+    assert "Insufficient context" in result["generation"]

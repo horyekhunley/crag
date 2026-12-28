@@ -18,6 +18,8 @@ full = [
     "langchain-nomic",
     "chromadb",
     "tavily-python",
+    "langchain-openai",
+    "langchain-chroma",
     "bs4",
 ]
 dev = [

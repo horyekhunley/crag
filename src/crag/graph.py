@@ -32,7 +32,7 @@ def _coerce_grade(raw: Any) -> GradeResult:
     if isinstance(raw, dict):
         return GradeResult.model_validate(raw)
     text = str(getattr(raw, "content", raw)).strip().lower()
-    score = "yes" if "yes" in text else "no"
+    score = "yes" if text in {"yes", "yes."} else "no"
     return GradeResult(binary_score=score, reason="parsed from text")
 
 
@@ -78,8 +78,6 @@ def build_crag_graph(
             grade = _coerce_grade(raw_grade)
             if grade.binary_score == "yes":
                 filtered.append(doc)
-            else:
-                web_search = "Yes"
 
         if not filtered:
             web_search = "Yes"
@@ -111,8 +109,14 @@ def build_crag_graph(
     def web_search(state: CRAGState) -> dict[str, Any]:
         query = state.get("rewritten_query") or state["question"]
         web_docs = web_search_fn(query)
-        combined = list(state["documents"]) + list(web_docs)
-        return {"documents": combined, "used_web_search": True}
+        graded = grade_documents({"question": state["question"], "documents": web_docs})
+        combined = list(state["documents"]) + graded["documents"]
+        return {
+            "documents": combined,
+            "used_web_search": True,
+            "total_count": state["total_count"] + len(web_docs),
+            "relevant_count": len(combined),
+        }
 
     def generate(state: CRAGState) -> dict[str, Any]:
         docs = state["documents"]
